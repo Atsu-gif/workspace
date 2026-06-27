@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>メンバー アカウント × ストーリーシート</title>
+  <style>
+    :root {
+      --primary: #b48a6e;
+      --accent: #e8d5c4;
+      --bg: #faf8f6;
+      --card-bg: #ffffff;
+      --text: #3a2e27;
+      --muted: #9e8c82;
+      --border: #e0d4cc;
+      --tag-user: #d4a574;
+      --tag-biz: #7a9e87;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #c9a98a 100%);
+      color: white;
+      padding: 32px 24px 28px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(180,138,110,0.25);
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.05em; }
+    header p  { margin-top: 6px; font-size: 0.85rem; opacity: 0.85; }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* ── カード ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      background: var(--accent);
+      padding: 18px 20px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(180,138,110,0.35);
+    }
+    .card-title { flex: 1; }
+    .card-title h2 { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.03em;
+    }
+    .tag-user { background: #f5e6d8; color: #9a6a3e; border: 1px solid #e0c4a8; }
+    .tag-biz  { background: #dceee3; color: #3e7a54; border: 1px solid #b4d9c0; }
+
+    .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* アカウントURL */
+    .url-block { display: flex; flex-direction: column; gap: 4px; }
+    .url-block label { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .url-block a {
+      font-size: 0.82rem;
+      color: var(--primary);
+      word-break: break-all;
+      text-decoration: none;
+      border-bottom: 1px dashed var(--primary);
+      padding-bottom: 1px;
+    }
+    .url-block a:hover { opacity: 0.75; }
+    .url-input {
+      font-size: 0.82rem;
+      color: var(--primary);
+      border: none;
+      border-bottom: 1px dashed var(--primary);
+      background: transparent;
+      width: 100%;
+      padding: 2px 0;
+      outline: none;
+      font-family: inherit;
+    }
+    .url-input::placeholder { color: #c9b0a0; }
+
+    /* テキストフィールド */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px; }
+    .field label .icon { font-size: 0.9rem; }
+    .field textarea {
+      width: 100%;
+      min-height: 72px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.65;
+    }
+    .field textarea:focus { border-color: var(--primary); background: #fff; }
+    .field textarea::placeholder { color: #c0afa6; }
+
+    /* ストーリーフィールド */
+    .field.story textarea {
+      min-height: 100px;
+      background: #fffaf7;
+      border-color: #e8d0bc;
+    }
+    .field.story textarea:focus { border-color: var(--primary); }
+
+    /* 区切り線 */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    /* 追加ボタン */
+    .add-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+    .add-btn:hover { background: var(--accent); }
+
+    /* 保存ボタン */
+    .save-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(250,248,246,0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .save-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 99px;
+      padding: 12px 40px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.05em;
+      box-shadow: 0 4px 14px rgba(180,138,110,0.4);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .save-btn:hover  { opacity: 0.88; }
+    .save-btn:active { transform: scale(0.97); }
+
+    .saved-msg {
+      position: fixed;
+      bottom: 72px; left: 50%; transform: translateX(-50%);
+      background: #3e7a54;
+      color: white;
+      padding: 8px 22px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .saved-msg.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>babes elite｜メンバーアカウントシート</h1>
+  <p>名前・アカウント・課題・今後の方向性・ストーリーを管理</p>
+</header>
+
+<main id="cards">
+
+  <!-- ─── あやかさん ─── -->
+  <div class="card" data-id="ayaka">
+    <div class="card-header">
+      <div class="avatar">あ</div>
+      <div class="card-title">
+        <h2>あやかさん</h2>
+        <div class="tags">
+          <span class="tag tag-user">愛用者</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="url-block">
+        <label>Instagram アカウント</label>
+        <a href="https://www.instagram.com/ayaka_skinfluencer" target="_blank">@ayaka_skinfluencer</a>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label><span class="icon">⚠️</span> アカウントの課題</label>
+        <textarea placeholder="例）フォロワーが伸び悩んでいる、発信の方向性が定まっていないなど…"></textarea>
+      </div>
+
+      <div class="field">
+        <label><span class="icon">🧭</span> 今後の方向性</label>
+        <textarea placeholder="例）スキンケア特化で専門性を高め、愛用者からビジネスへ転換を検討など…"></textarea>
+      </div>
+
+      <div class="field story">
+        <label><span class="icon">📖</span> ストーリー性・背景</label>
+        <textarea placeholder="例）なぜこの発信をしているのか、どんな変化・経緯があったか、どんな人に届けたいか…"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── 香さん ─── -->
+  <div class="card" data-id="kaori">
+    <div class="card-header">
+      <div class="avatar">香</div>
+      <div class="card-title">
+        <h2>香さん</h2>
+        <div class="tags">
+          <span class="tag tag-user">愛用者</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="url-block">
+        <label>Instagram アカウント</label>
+        <a href="https://www.instagram.com/kaori_change" target="_blank">@kaori_change</a>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label><span class="icon">⚠️</span> アカウントの課題</label>
+        <textarea placeholder="例）投稿の一貫性がない、エンゲージメントが低いなど…"></textarea>
+      </div>
+
+      <div class="field">
+        <label><span class="icon">🧭</span> 今後の方向性</label>
+        <textarea placeholder="例）〇〇を軸にした発信に絞る、ストーリーズ活用を強化するなど…"></textarea>
+      </div>
+
+      <div class="field story">
+        <label><span class="icon">📖</span> ストーリー性・背景</label>
+        <textarea placeholder="例）変化のビフォーアフター、きっかけとなった出来事、共感してほしいターゲット像…"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── りかさん ─── -->
+  <div class="card" data-id="rika">
+    <div class="card-header">
+      <div class="avatar">り</div>
+      <div class="card-title">
+        <h2>りかさん</h2>
+        <div class="tags">
+          <span class="tag tag-biz">ビジネスメンバー集客</span>
+          <span class="tag tag-user">愛用者</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="url-block">
+        <label>Instagram（ビジネス）</label>
+        <a href="https://www.instagram.com/rika_nextstage" target="_blank">@rika_nextstage</a>
+      </div>
+      <div class="url-block">
+        <label>Instagram（愛用者）</label>
+        <a href="https://www.instagram.com/lee.babyskin" target="_blank">@lee.babyskin</a>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label><span class="icon">⚠️</span> アカウントの課題</label>
+        <textarea placeholder="例）2アカウントの使い分けが曖昧、ビジネス集客の訴求が弱いなど…"></textarea>
+      </div>
+
+      <div class="field">
+        <label><span class="icon">🧭</span> 今後の方向性</label>
+        <textarea placeholder="例）ビジネスアカウントでの集客強化、2アカウントの役割を明確化するなど…"></textarea>
+      </div>
+
+      <div class="field story">
+        <label><span class="icon">📖</span> ストーリー性・背景</label>
+        <textarea placeholder="例）なぜビジネスを始めたか、どんな未来を目指しているか、どんな人の背中を押したいか…"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── 瞳さん ─── -->
+  <div class="card" data-id="hitomi">
+    <div class="card-header">
+      <div class="avatar">瞳</div>
+      <div class="card-title">
+        <h2>瞳さん</h2>
+        <div class="tags">
+          <span class="tag tag-user">種別未設定</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="url-block">
+        <label>Instagram アカウント</label>
+        <input class="url-input" type="text" placeholder="https://www.instagram.com/..." />
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label><span class="icon">⚠️</span> アカウントの課題</label>
+        <textarea placeholder="アカウントの課題を記入…"></textarea>
+      </div>
+
+      <div class="field">
+        <label><span class="icon">🧭</span> 今後の方向性</label>
+        <textarea placeholder="今後の方向性を記入…"></textarea>
+      </div>
+
+      <div class="field story">
+        <label><span class="icon">📖</span> ストーリー性・背景</label>
+        <textarea placeholder="ストーリー・背景を記入…"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── 尚美さん ─── -->
+  <div class="card" data-id="naomi">
+    <div class="card-header">
+      <div class="avatar">尚</div>
+      <div class="card-title">
+        <h2>尚美さん</h2>
+        <div class="tags">
+          <span class="tag tag-user">種別未設定</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="url-block">
+        <label>Instagram アカウント</label>
+        <input class="url-input" type="text" placeholder="https://www.instagram.com/..." />
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label><span class="icon">⚠️</span> アカウントの課題</label>
+        <textarea placeholder="アカウントの課題を記入…"></textarea>
+      </div>
+
+      <div class="field">
+        <label><span class="icon">🧭</span> 今後の方向性</label>
+        <textarea placeholder="今後の方向性を記入…"></textarea>
+      </div>
+
+      <div class="field story">
+        <label><span class="icon">📖</span> ストーリー性・背景</label>
+        <textarea placeholder="ストーリー・背景を記入…"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── メンバー追加ボタン ─── -->
+  <button class="add-btn" onclick="addMember()">＋ 新しいメンバーを追加</button>
+
+</main>
+
+<!-- 保存バー -->
+<div class="save-bar">
+  <button class="save-btn" onclick="saveAll()">保存する</button>
+</div>
+<div class="saved-msg" id="savedMsg">保存しました！</div>
+
+<script>
+  const STORAGE_KEY = 'babes_elite_members';
+
+  // ── 保存 ──
+  function saveAll() {
+    const cards = document.querySelectorAll('.card[data-id]');
+    const data = {};
+    cards.forEach(card => {
+      const id = card.dataset.id;
+      const textareas = card.querySelectorAll('textarea');
+      const urlInput  = card.querySelector('.url-input');
+      data[id] = {
+        url:       urlInput ? urlInput.value : null,
+        challenge: textareas[0]?.value ?? '',
+        direction: textareas[1]?.value ?? '',
+        story:     textareas[2]?.value ?? '',
+      };
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const msg = document.getElementById('savedMsg');
+    msg.classList.add('show');
+    setTimeout(() => msg.classList.remove('show'), 2000);
+  }
+
+  // ── 読み込み ──
+  function loadAll() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    Object.entries(data).forEach(([id, vals]) => {
+      const card = document.querySelector(`.card[data-id="${id}"]`);
+      if (!card) return;
+      const textareas = card.querySelectorAll('textarea');
+      const urlInput  = card.querySelector('.url-input');
+      if (urlInput && vals.url) urlInput.value = vals.url;
+      if (textareas[0]) textareas[0].value = vals.challenge ?? '';
+      if (textareas[1]) textareas[1].value = vals.direction ?? '';
+      if (textareas[2]) textareas[2].value = vals.story    ?? '';
+    });
+  }
+
+  // ── メンバー追加 ──
+  let newCount = 0;
+  function addMember() {
+    const name = prompt('メンバーの名前を入力してください');
+    if (!name) return;
+    newCount++;
+    const id = 'new_' + newCount;
+    const initial = name.charAt(0);
+    const html = `
+    <div class="card" data-id="${id}">
+      <div class="card-header">
+        <div class="avatar">${initial}</div>
+        <div class="card-title">
+          <h2>${name}</h2>
+          <div class="tags">
+            <span class="tag tag-user">種別未設定</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="url-block">
+          <label>Instagram アカウント</label>
+          <input class="url-input" type="text" placeholder="https://www.instagram.com/..." />
+        </div>
+        <div class="divider"></div>
+        <div class="field">
+          <label><span class="icon">⚠️</span> アカウントの課題</label>
+          <textarea placeholder="アカウントの課題を記入…"></textarea>
+        </div>
+        <div class="field">
+          <label><span class="icon">🧭</span> 今後の方向性</label>
+          <textarea placeholder="今後の方向性を記入…"></textarea>
+        </div>
+        <div class="field story">
+          <label><span class="icon">📖</span> ストーリー性・背景</label>
+          <textarea placeholder="ストーリー・背景を記入…"></textarea>
+        </div>
+      </div>
+    </div>`;
+    const addBtn = document.querySelector('.add-btn');
+    addBtn.insertAdjacentHTML('beforebegin', html);
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
